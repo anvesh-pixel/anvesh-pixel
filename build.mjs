@@ -73,3 +73,27 @@ ${Object.entries(tiles).map(([f, [t, a, b]]) => `<a href="${R}${f}"><img src="as
 - [Session Sorter](${R}claude-session-sorter) tidies sessions into sidebar sections
 - [Files Output](${R}claude-files-output) sorts generated files into folders by type
 `);
+
+// ---------- repo banners: node build.mjs banners <folder> ----------
+if (process.argv[2] === 'banners') {
+  const dir = process.argv[3]; mkdirSync(dir, { recursive: true });
+  const sheet = (x, y, r, c) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-24" y="-32" width="48" height="64" rx="7" fill="${c}"/><path d="M-13-14h26M-13 0h26M-13 14h15" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/></g>`;
+  const folder = (x, c) => `<path d="M${x} 104q0-7 7-7h18l7 8h28q7 0 7 7v32q0 7-7 7h-53q-7 0-7-7Z" fill="${c}"/>`;
+  const more = {
+    'claude-exit-decoder': ['Exit Decoder', 'explains what cryptic', 'crash codes mean', '#ffe0d6',
+      head(98, 88, .4, { r: -4 }) + `<path d="M205 104L228 134" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><circle cx="184" cy="76" r="36" fill="#fff" stroke="${INK}" stroke-width="6"/>${text('137', 184, 85, 26, 500, '#e2583e', 1)}`],
+    'claude-path-refresh': ['Path Refresh', 'finds newly installed programs', 'without restarting Claude', '#d9f0ff',
+      `<path class="walk" d="M18 138C50 90 84 142 112 122" fill="none" stroke="#3a9be0" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 17"/>` + glow('M144 146Q140 98 172 92Q204 98 200 146Z') + tail('M192 139Q230 140 222 110') + plain(172, 80, .3)],
+    'claude-metered-guard': ['Metered Guard', 'asks before big downloads', 'on a phone hotspot', '#fff0c2',
+      `<g class="ring" fill="none" stroke="#e59a1c" stroke-width="8" stroke-linecap="round"><path d="M84 40Q130 4 176 40M104 60Q130 40 156 60"/></g>` + head(130, 112, .36)],
+    'claude-session-sorter': ['Session Sorter', 'tidies Claude chats', 'into sidebar sections', '#e4e0ff',
+      head(130, 78, .36) + folder(20, '#ff9fc6') + folder(97, '#8f86f0') + folder(174, '#5fcdb4')],
+    'claude-files-output': ['Files Output', 'sorts generated files', 'into folders by type', '#d8f6e4',
+      sheet(62, 88, -16, '#ff9a5c') + sheet(198, 88, 16, '#4fb4f5') + sheet(130, 40, 0, '#a78bfa') + head(130, 108, .36)],
+    'Slika': ['Slika', 'share photos, videos', 'and GIFs', '#fbdcff',
+      `<rect x="62" y="8" width="136" height="142" rx="10" fill="#fff" stroke="#d9b8e4" stroke-width="3"/><rect x="74" y="20" width="112" height="98" rx="5" fill="#cfe9ff"/><circle cx="164" cy="40" r="10" fill="#ffd66b"/>` + plain(126, 80, .27) + `<path d="M130 145C116 135 118 126 124 126q4 0 6 4q2-4 6-4c6 0 8 9-6 19Z" fill="#ff6fa5"/>`],
+  };
+  const walk = '.walk{animation:wa 2.5s linear infinite}@keyframes wa{to{stroke-dashoffset:-36}}';
+  Object.entries({ ...tiles, ...more }).forEach(([f, [t, a, b, bg, art]], i) => writeFileSync(`${dir}/${f}.svg`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 220" role="img" aria-label="${t}: ${a} ${b}"><style>${blink(5 + i * .5, i * .6)}${extra}${walk}${still}</style><defs>${defs}<linearGradient id="g"><stop stop-color="#fdfcff"/><stop offset=".45" stop-color="#fdfcff"/><stop offset="1" stop-color="${bg}"/></linearGradient><clipPath id="p"><rect width="846" height="220" rx="24"/></clipPath></defs><g clip-path="url(#p)"><rect width="846" height="220" fill="url(#g)"/><g transform="translate(528 12) scale(1.2)">${art}</g>${text(t, 50, 98, 50, 500, INK)}${text(a, 53, 142, 24, 400, SOFT)}${text(b, 53, 172, 24, 400, SOFT)}</g></svg>`));
+}
